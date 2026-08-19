@@ -1,0 +1,17 @@
+apiVersion: v2
+name: argo-team-namespace
+description: A production-grade Helm chart for provisioning secure, isolated tenant namespaces in Kubernetes with ArgoCD, RBAC, NetworkPolicies, and ResourceQuotas
+type: application
+version: 1.0.7
+appVersion: "1.26.0"
+keywords:
+  - kubernetes
+  - argocd
+  - gitops
+  - multi-tenancy
+  - rbac
+  - security
+  - landing-zone
+maintainers:
+  - name: Rakesh Kumar G
+    email: rakeshgoniguntla.devops@gmail.com

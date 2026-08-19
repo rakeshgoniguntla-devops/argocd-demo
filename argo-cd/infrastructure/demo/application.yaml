@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sre
+  namespace: argocd
+spec:
+  project: sre
+  source:
+    repoURL: https://github.com/rakeshgoniguntla-devops/argocd-demo.git
+    targetRevision: main
+    path: 'clusters/demo'
+    directory:
+      recurse: true
+
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: '*'
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

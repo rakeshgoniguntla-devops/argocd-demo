@@ -1,0 +1,88 @@
+{{- if and .Values.argo.enabled .Values.argo.securityRestrictions.enabled }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: argo-{{ include "app.fullname" . }}
+  labels: {{ include "app.labels" . | nindent 4 }}
+rules:
+  {{- if .Values.argo.securityRestrictions.allowToManage.admissionWebhooks }}
+  - apiGroups: ['admissionregistration.k8s.io']
+    resources: ['mutatingwebhookconfigurations']
+    verbs: ['get', 'create', 'patch', 'update']
+  - apiGroups: ['admissionregistration.k8s.io']
+    resources: ['validatingwebhookconfigurations']
+    verbs: ['get', 'create', 'patch', 'update']
+  {{- end }}
+
+  {{- if .Values.argo.securityRestrictions.allowToManage.clusterRoles }}
+  - apiGroups: ['rbac.authorization.k8s.io']
+    resources: ['clusterrolebindings', 'rolebindings']
+    verbs: ['get', 'create', 'patch']
+  - apiGroups: ['rbac.authorization.k8s.io']
+    resources: ['clusterroles', 'roles']
+    verbs: ['get', 'create', 'patch']
+  {{- end }}
+
+  {{- if .Values.argo.securityRestrictions.allowToManage.customResourceDefinitions }}
+  - apiGroups: ['apiextensions.k8s.io']
+    resources: ['customresourcedefinitions']
+    verbs: ['list', 'get', 'create', 'patch', 'update']
+  {{- end }}
+
+  {{- if .Values.argo.securityRestrictions.allowToManage.persistentVolumes }}
+  - apiGroups: ['']
+    resources: ['persistentvolumes']
+    verbs: ['list', 'get', 'create', 'patch', 'update']
+  {{- end }}
+
+  {{- if .Values.argo.securityRestrictions.allowToManage.podsecuritypolicies }}
+  - apiGroups: ['policy']
+    resources: ['podsecuritypolicies']
+    verbs: ['list', 'get', 'create', 'patch', 'update']
+  {{- end }}
+
+  {{- if .Values.argo.securityRestrictions.allowToManage.externalsecretsPermissions }}
+  - apiGroups: ['external-secrets.io']
+    resources: ['externalsecrets']
+    verbs: ['create', 'patch', 'update','delete']
+  {{- end }}
+
+  {{- if .Values.argo.securityRestrictions.allowToManage.imageupdateautomations }}
+  - apiGroups: ['image.toolkit.argocd.io']
+    resources: ['imageupdateautomations']
+    verbs: ['get', 'list', 'watch','patch']
+  {{- end }}
+
+  {{- if .Values.argo.securityRestrictions.allowToManage.metrics }}
+  - apiGroups: ['']
+    resources: ['nodes', 'nodes/metrics', 'services', 'endpoints', 'pods']
+    verbs: ['get', 'list', 'watch']
+  - apiGroups: ['networking.k8s.io']
+    resources: ['ingresses']
+    verbs: ['get', 'list', 'watch']
+  - nonResourceURLs: ['/metrics', '/metrics/cadvisor']
+    verbs: ['get']
+  {{- end }}
+
+  {{- if .Values.argo.securityRestrictions.allowToManage.configmaps }}
+  - apiGroups: ['']
+    resources: ['configmaps']
+    verbs: ['list', 'get', 'create', 'patch', 'update']
+  {{- end }}
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: argo-{{ include "app.fullname" . }}
+  labels: {{ include "app.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: argo-{{ include "app.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: argo-{{ include "app.fullname" . }}
+    namespace: {{ include "app.fullname" . }}
+{{- end }}
+{{/* vim: set filetype=helm: */}}

@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: sre
+  namespace: argocd
+spec:
+  description: "AppProject for ArgoCD to deploy resources from sre-argocd repository to any namespace in the cluster"
+
+  # Repositories this project is allowed to pull from
+  sourceRepos:
+    - 'https://github.com/rakeshgoniguntla-devops/argocd-demo.git'
+
+  sourceNamespaces:
+    - '*'
+ 
+  # Cluster and Namespace destinations this project can deploy to
+  destinations:
+    - name: demo
+      server: https://kubernetes.default.svc
+      namespace: '*'
+
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+ 
+  # Force Argo CD to deploy resources using  ServiceAccount
+  destinationServiceAccounts:
+    - server: https://kubernetes.default.svc
+      namespace: 'argocd'
+      defaultServiceAccount: 'sre'

@@ -1,0 +1,62 @@
+{{- if .Values.network_policies.enabled }}
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: default-deny-from-other-namespaces
+  namespace: {{ include "app.fullname" . }}
+  labels: {{ include "app.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector: {}
+{{- if .Values.network_policies.allow_from_ingress_nginx.allow }}
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.network_policies.allow_from_ingress_nginx.pod_selector_name }}
+      namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: {{ .Values.network_policies.allow_from_ingress_nginx.namespace_selector_name }}
+{{- end }}
+{{- if .Values.network_policies.allow_from_prometheus.allow }}
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.network_policies.allow_from_prometheus.pod_selector_name }}
+      namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: {{ .Values.network_policies.allow_from_prometheus.namespace_selector_name }}
+{{- end }}
+{{- if .Values.network_policies.allow_from_mimir.allow }}
+  - from:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: {{ .Values.network_policies.allow_from_mimir.pod_selector_name }}
+      namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: {{ .Values.network_policies.allow_from_mimir.namespace_selector_name }}
+{{- end }}
+---
+{{- if .Values.network_policies.loadbalancer_ingress.allow }}
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: allow-loadbalancer-ingress
+  namespace: {{ include "app.fullname" . }}
+  labels: {{ include "app.labels" . | nindent 4 }}
+spec:
+  podSelector:
+{{ toYaml .Values.network_policies.loadbalancer_ingress.target_pod_selector | indent 4 }}
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+{{ toYaml .Values.network_policies.loadbalancer_ingress.source_ip_blocks | indent 4 }}
+{{- end }}
+{{- end }}
+{{/* vim: set filetype=helm: */}}
+---

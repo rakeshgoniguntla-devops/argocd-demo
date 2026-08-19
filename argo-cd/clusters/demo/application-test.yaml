@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: test-tenant-namespace
+  namespace: &namespace argo-tenants
+spec:
+  project: sre
+  source:
+    # Pointing to the local Helm chart in your public Git repository
+    repoURL: https://github.com/rakeshgoniguntla-devops/argocd-demo.git
+    targetRevision: main
+    path: argo-team-namespace
+    
+    # Custom values to pass to Helm
+    helm:
+      values: |
+        replicaCount: 1
+        argo:
+          enabled: true
+          git:
+            repository: https://github.com/rakeshgoniguntla-devops/argocd-demo-app.git
+            branch: main
+            path: ./test
+          helmrepositories: []
+
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: *namespace
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

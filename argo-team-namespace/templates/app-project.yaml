@@ -1,0 +1,26 @@
+{{- if .Values.argo.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: {{ include "app.fullname" . }}
+  namespace: argocd
+  labels: {{ include "app.labels" . | nindent 4 }}
+spec:
+  description: "AppProject for namespace {{ include "app.fullname" . }}"
+  sourceRepos:
+    - {{ .Values.argo.git.repository }}
+{{- range .Values.argo.helmrepositories }}
+    - {{ . }}
+{{- end }}
+  sourceNamespaces:
+    - {{ include "app.fullname" . }}
+  destinations:
+    - name: in-cluster
+      server: https://kubernetes.default.svc
+      namespace: {{ include "app.fullname" . }}
+  destinationServiceAccounts:
+    - server: https://kubernetes.default.svc
+      namespace: {{ include "app.fullname" . }}
+      defaultServiceAccount: argo-{{ include "app.fullname" . }}
+{{- end }}
+{{/* vim: set filetype=helm: */}}

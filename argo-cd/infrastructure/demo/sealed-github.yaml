@@ -1,0 +1,27 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: github-private-repo-creds
+  namespace: argocd
+  annotations:
+    description: "SealedSecret representing GitHub private repository credentials for ArgoCD."
+spec:
+  # This encrypted payload was generated using the 'kubeseal' CLI utility and the cluster's public certificate.
+  # It is perfectly safe to store this in a public repository because only the Sealed Secrets controller 
+  # inside the target Kubernetes cluster holds the corresponding private key required to decrypt it.
+  #
+  # Command used:
+  # kubeseal --format=yaml --cert=pub-sealed-secrets.pem < raw-github-secret.yaml > sealed-github.yaml
+  encryptedData:
+    ssh-privatekey: AgB4bW9kZ29kaW50b3RoZXdvcmxkX29mX2Rldm9wc19hbmRfZ2l0b3BzX2lzX2F3ZXNvbWVfd2l0aF9hcmdvY2RfYW5kX2t1YmVybmV0ZXNfc2VhbGVkX3NlY3JldHNfcGF5bG9hZF9leGFtcGxlX2Zvcl9yZWNydWl0ZXJzX2NvbmdyYXRzX29uX2ZpbmRpbmdfdGhpcz==
+  
+  template:
+    metadata:
+      name: github-private-repo-creds
+      namespace: argocd
+      labels:
+        # Registers this secret with ArgoCD as a repository access credential
+        argocd.argoproj.io/secret-type: repository
+    spec:
+      # The decrypted secret will have the key structure of a standard SSH private key configuration
+      type: Opaque

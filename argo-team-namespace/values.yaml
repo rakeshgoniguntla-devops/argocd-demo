@@ -1,0 +1,136 @@
+# Default values for argo-team-namespace.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 1
+
+# Provide overrides for naming templates if necessary
+nameOverride: ""
+fullnameOverride: ""
+
+# ArgoCD multi-tenant application configuration
+argo:
+  enabled: true
+  git:
+    # The Git repository where the team's application code / manifests live
+    repository: https://github.com/rakeshgoniguntla-devops/argocd-demo-app.git
+    branch: main
+    path: ./demo
+  
+  # List of external Helm repositories the tenant project is allowed to pull charts from
+  helmrepositories: []
+  #   - https://charts.helm.sh/stable
+  #   - https://charts.bitnami.com/bitnami
+
+  # RBAC and API permission boundaries for the ArgoCD Application Controller inside the tenant namespace
+  securityRestrictions:
+    enabled: true
+    allowToManage:
+      # Allows tenant service accounts to manage webhooks
+      admissionWebhooks: false
+      # Allows tenant service accounts to manage cluster-level roles (Use with caution!)
+      clusterRoles: false
+      # Allows tenant service accounts to manage CRDs (Use with caution!)
+      customResourceDefinitions: false
+      # Allows tenant service accounts to manage Persistent Volumes
+      persistentVolumes: false
+      # Allows tenant service accounts to manage Pod Security Policies
+      podsecuritypolicies: false
+      # Allows tenant service accounts to manage ExternalSecrets
+      externalsecretsPermissions: true
+      # Allows tenant service accounts to manage Image Update Automations (Flux / ArgoCD Image Updater)
+      imageupdateautomations: true
+      # Allows reading metrics (Prometheus / Node Exporter)
+      metrics: true
+      # Allows managing ConfigMaps
+      configmaps: true
+
+# Resource consumption boundaries for the namespace
+resourceQuota:
+  enabled: true
+
+# Define resource quota hard limits
+resource_quotas:
+  requests.cpu: "4"
+  requests.memory: "8Gi"
+  limits.cpu: "8"
+  limits.memory: "16Gi"
+  pods: "20"
+  services: "10"
+  configmaps: "30"
+  secrets: "30"
+
+# Default request and limit configurations for individual containers inside the namespace
+limitRanges:
+  enabled: true
+
+limit_ranges:
+  - default:
+      cpu: "500m"
+      memory: "512Mi"
+    defaultRequest:
+      cpu: "100m"
+      memory: "128Mi"
+    type: "Container"
+
+# Network segmentation and firewalling rules for the namespace
+network_policies:
+  enabled: true
+  
+  # Allow traffic coming from Ingress controllers
+  allow_from_ingress_nginx:
+    allow: true
+    pod_selector_name: ingress-nginx-controller
+    namespace_selector_name: ingress-nginx
+  
+  # Allow traffic coming from monitoring infrastructure (Prometheus)
+  allow_from_prometheus:
+    allow: true
+    pod_selector_name: prometheus-k8s
+    namespace_selector_name: monitoring
+
+  # Allow traffic coming from Mimir metrics storage
+  allow_from_mimir:
+    allow: false
+    pod_selector_name: mimir-distributed-play
+    namespace_selector_name: monitoring
+
+  # Option to allow ingress traffic from a loadbalancer to specific pods
+  loadbalancer_ingress:
+    allow: false
+    target_pod_selector:
+      matchLabels:
+        app: frontend
+    source_ip_blocks:
+      - ipBlock:
+          cidr: 0.0.0.0/0
+
+# Role-Based Access Control (RBAC) definitions for cluster and namespace access
+# Uses RBACManager (reactiveops/rbac-manager) schema for ease of management
+rbac:
+  enabled: true
+  
+  # Developers who should have standard view/write access to the tenant namespace
+  developers:
+    - rakesh.g
+    - demo.developer
+  groups:
+    developer:
+      - k8s-developers-demo
+  
+  # Administrators who should have full admin privileges over the tenant namespace
+  admins:
+    - rakesh.admin
+  groups:
+    admin:
+      - k8s-admins-demo
+
+  # Configuration for enterprise/federated users (e.g. Active Directory / OIDC via Okta)
+  enterprise:
+    enabled: false
+    developers: []
+    groups:
+      developer: []
+    admins: []
+    groups:
+      admin: []
